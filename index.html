@@ -66,7 +66,12 @@ h1{font-size:26px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.4px}
 .week .wd{font-size:12px;color:var(--muted);font-weight:600}
 .week .n{font-size:15px;font-weight:600}
 .week .d.today{background:var(--bg)}
+.week .d.past{opacity:.5}
 .week .d.today .n{color:var(--accent);font-weight:800}
+.who{font-size:17px;font-weight:800;min-width:30px;height:30px;padding:0 4px;border-radius:15px;display:grid;place-items:center}
+.who.me{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.who.me{color:#0E0E12}}
+.hint{font-size:12px;color:var(--muted);margin:10px 2px 0;font-weight:600}
 .card h2{font-size:13px;margin:0 2px 8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
 
 .tabs{display:flex;background:var(--card);border-radius:14px;padding:3px;margin-top:18px;box-shadow:var(--shadow)}
@@ -145,6 +150,7 @@ h1{font-size:26px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.4px}
 
 <div id="hero"></div>
 <div class="card" id="week"></div>
+<div class="card" id="dayshifts"></div>
 
 <div class="tabs" id="tabs">
   <button data-v="month" class="on">Месяц</button>
@@ -234,15 +240,26 @@ function renderHero(){
 }
 
 function renderWeek(){
-  const t = todayN();
-  let h = '<h2>Ближайшие 7 дней</h2><div class="week">';
+  const t = todayN(), mon = t - wday(t);   // понедельник текущей недели
+  let h = '<h2>Эта неделя</h2><div class="week">';
   for (let i = 0; i < 7; i++){
-    const n = t + i, sh = shift(st.b, n);
-    h += `<button class="d ${i===0?'today':''}" data-d="${n}"><span class="wd">${i===0?'Сег':WD[wday(n)]}</span>${icon(sh.t,34)}<span class="n">${parts(n).d}</span></button>`;
+    const n = mon + i, sh = shift(st.b, n);
+    h += `<button class="d ${n===t?'today':''} ${n<t?'past':''}" data-d="${n}"><span class="wd">${WD[i]}</span>${icon(sh.t,34)}<span class="n">${parts(n).d}</span></button>`;
   }
   $('week').innerHTML = h + '</div>';
 }
-$('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) openSheet(+b.dataset.d); });
+/* ---------- дневные смены: кто работает ---------- */
+function dayBrigade(n){ return BR.findIndex((l,i) => shift(i,n).t === 'D'); }
+function renderDayShifts(){
+  const t = todayN(), mon = t - wday(t);
+  let h = '<h2>Дневные смены · кто работает</h2><div class="week">';
+  for (let i = 0; i < 7; i++){
+    const n = mon + i, b = dayBrigade(n);
+    h += `<button class="d ${n===t?'today':''} ${n<t?'past':''}" data-d="${n}"><span class="wd">${WD[i]}</span>${icon('D',34)}<span class="n">${parts(n).d}</span><span class="who ${b===st.b?'me':''}">${BR[b]}</span></button>`;
+  }
+  $('dayshifts').innerHTML = h + `</div><div class="hint">Буква — бригада, которая работает днём. Цветом выделена бригада ${BR[st.b]}.</div>`;
+}
+['week','dayshifts'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) openSheet(+b.dataset.d); }));
 
 /* ---------- месяц ---------- */
 function renderMonth(){
@@ -355,10 +372,10 @@ $('ov').addEventListener('click', closeSheet);
 // для кнопки «Назад» в Android-обёртке: true — если закрыли окно дня
 window.__onBack = () => { if ($('sheet').classList.contains('on')){ closeSheet(); return true; } return false; };
 
-function renderAll(){ renderSeg(); renderHero(); renderWeek(); renderMain(); }
+function renderAll(){ renderSeg(); renderHero(); renderWeek(); renderDayShifts(); renderMain(); }
 renderAll();
 // после полуночи подтянуть новую дату
-document.addEventListener('visibilitychange', () => { if (!document.hidden){ renderHero(); renderWeek(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ renderHero(); renderWeek(); renderDayShifts(); } });
 try {
   const meta = document.querySelector('meta[name=theme-color]');
   meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
