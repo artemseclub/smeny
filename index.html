@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F2F2F7">
+<meta name="theme-color" content="#E9ECFB">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,197 +13,236 @@
 <title>График смен</title>
 <style>
 :root{
-  --bg:#F2F2F7; --card:#fff; --text:#16161A; --muted:#8A8A93; --line:#ECECF1; --accent:#1E2275;
-  --home:#2F5D2B; --day:#C2461F; --night:#1E2275; --off:#E4E4EA; --off-text:#6B6B75; --we:#F6F6F9;
-  --shadow:0 1px 2px rgba(20,20,40,.05),0 8px 24px rgba(20,20,40,.06);
+  --bg:#E9ECFB; --text:#16161A; --muted:#5C5F73; --line:rgba(30,32,80,.13); --accent:#1E2275;
+  --t1:#6368F2; --t2:#3236BD; --glow:rgba(60,66,220,.50); --soft:rgba(60,66,220,.20);
+  --glass:linear-gradient(150deg,rgba(255,255,255,.72),rgba(255,255,255,.38));
+  --glass-in:rgba(255,255,255,.52); --we:rgba(255,255,255,.26);
+  --edge:linear-gradient(150deg,#fff,rgba(255,255,255,.18) 28%,rgba(255,255,255,0) 58%,rgba(255,255,255,.75));
+  --shadow:0 16px 36px -8px rgba(48,50,120,.24),0 2px 8px rgba(48,50,120,.08);
+  --hi:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.28);
+  --sheet:rgba(255,255,255,.76); --thumbsoft:rgba(255,255,255,.92); --sticky:rgba(244,245,255,.92);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#0E0E12; --card:#1A1A20; --text:#F2F2F5; --muted:#9A9AA5; --line:#2A2A32; --accent:#9AA0FF;
-    --home:#3E7A39; --day:#D9552A; --night:#3A40B8; --off:#2E2E36; --off-text:#B0B0BC; --we:#202028; --shadow:none;
+    --bg:#0A0B14; --text:#F3F4FA; --muted:#A5A9C0; --line:rgba(255,255,255,.15); --accent:#A0A5FF;
+    --glass:linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.055));
+    --glass-in:rgba(255,255,255,.10); --we:rgba(255,255,255,.05);
+    --edge:linear-gradient(150deg,rgba(255,255,255,.7),rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 58%,rgba(255,255,255,.38));
+    --shadow:0 18px 38px -8px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.3);
+    --hi:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.05);
+    --sheet:rgba(26,28,44,.76); --thumbsoft:rgba(255,255,255,.22); --sticky:rgba(34,36,54,.94);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-body{padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+html{background-color:var(--bg)}
+html,body{margin:0;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;position:relative}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 
-/* ---------- иконки ---------- */
-.ic{--s:40px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
-.ic svg{width:58%;height:58%;display:block}
-.ic.V{background:var(--home)} .ic.D{background:var(--day)} .ic.N{background:var(--night)}
-.ic.O{background:var(--off);color:var(--off-text)}
-.ic.O b{font-size:max(calc(var(--s)*.42),11px);font-weight:600;line-height:1}
+/* ---------- цветной фон: под ним стекло преломляет цвет (не анимирован — бережём батарею) ---------- */
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(75% 42% at 6% 5%,rgba(110,104,250,.58),transparent 70%),
+  radial-gradient(70% 38% at 100% 26%,rgba(255,160,110,.52),transparent 70%),
+  radial-gradient(80% 42% at 8% 62%,rgba(100,220,170,.48),transparent 72%),
+  radial-gradient(70% 40% at 96% 96%,rgba(110,170,255,.52),transparent 70%)}
+@media (prefers-color-scheme:dark){
+  #bg{background:
+    radial-gradient(75% 42% at 6% 5%,rgba(79,70,229,.60),transparent 70%),
+    radial-gradient(70% 38% at 100% 26%,rgba(255,110,60,.28),transparent 70%),
+    radial-gradient(80% 42% at 8% 62%,rgba(20,184,130,.26),transparent 72%),
+    radial-gradient(70% 40% at 96% 96%,rgba(40,120,240,.36),transparent 70%)}
+}
 
-/* ---------- шапка ---------- */
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 14px}
-h1{font-size:26px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.4px}
-.seg{display:flex;background:var(--card);border-radius:14px;padding:3px;box-shadow:var(--shadow)}
-.seg button{flex:1;height:36px;border-radius:11px;font-weight:700;font-size:16px;color:var(--muted);padding:0 4px}
-.seg button.on{background:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){.seg button.on{color:#0E0E12}}
-.lbl-br{font-size:12px;color:var(--muted);margin:0 2px 6px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+/* ---------- жидкое стекло ---------- */
+.glass{position:relative;color:var(--text);background:var(--glass);
+  -webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);
+  box-shadow:var(--hi),var(--shadow)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;background:var(--edge);pointer-events:none;z-index:3;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+.card{border-radius:28px;padding:14px;margin-top:14px}
+.card h2{font-size:13px;margin:0 2px 10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.hint{font-size:12px;color:var(--muted);margin:10px 2px 0;font-weight:600;line-height:1.4}
+
+/* ---------- иконки-«капли» ---------- */
+.ic{--s:40px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;position:relative;
+  background:radial-gradient(75% 58% at 32% 16%,rgba(255,255,255,.66),rgba(255,255,255,0) 62%),linear-gradient(158deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -3px 7px rgba(0,0,0,.20),0 3px 9px -1px var(--gl)}
+.ic svg{width:58%;height:58%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.ic.D{--c1:#FFA55E;--c2:#EC5127;--gl:rgba(236,81,39,.46)}
+.ic.N{--c1:#7B80FF;--c2:#2C30AC;--gl:rgba(44,48,172,.5)}
+.ic.V{--c1:#55DC8F;--c2:#1B8D50;--gl:rgba(27,141,80,.46)}
+.ic.O{--c1:#BCC2D8;--c2:#7B829F;--gl:rgba(100,108,140,.42)}
+.ic.O b{font-size:max(calc(var(--s)*.42),11px);font-weight:700;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+
+/* ---------- выбор смены (А Б В Г) ---------- */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border-radius:999px;padding:4px;margin:4px 0 14px}
+.seg .thumb,.tabs .thumb{position:absolute;pointer-events:none;border-radius:999px;transition:transform .42s cubic-bezier(.3,1.45,.5,1)}
+.seg .thumb{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);
+  background:linear-gradient(160deg,var(--t1),var(--t2));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -6px 12px rgba(0,0,0,.14),0 8px 18px -4px var(--glow);
+  transform:translateX(calc(var(--i)*100%))}
+.seg .thumb::after{content:"";position:absolute;left:10%;right:10%;top:2px;height:46%;border-radius:22px 22px 40px 40px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0))}
+.seg button{position:relative;z-index:1;height:38px;font-weight:800;font-size:17px;color:var(--muted);transition:color .25s}
+.seg button.on{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 
 /* ---------- сегодня ---------- */
-.hero{border-radius:24px;padding:18px;color:#fff;display:flex;gap:16px;align-items:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.hero.V{background:linear-gradient(135deg,#3C7A36,#244A21)}
-.hero.D{background:linear-gradient(135deg,#E0642F,#A93A16)}
-.hero.N{background:linear-gradient(135deg,#2B31A0,#141850)}
-.hero.O{background:linear-gradient(135deg,#7C7F93,#53566A)}
-.hero .big{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
-.hero .big svg{width:52px;height:52px}
-.hero .big b{font-size:38px;font-weight:700}
-.hero small{display:block;opacity:.8;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
-.hero .title{font-size:27px;font-weight:800;line-height:1.1;margin:3px 0 4px;letter-spacing:-.3px}
-.hero .sub{font-size:14px;opacity:.9}
-.hero .next{margin-top:8px;font-size:13px;opacity:.85;line-height:1.35}
+.hero{border-radius:30px;padding:18px;color:#fff;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden}
+.hero.glass{color:#fff;
+  background:radial-gradient(120% 90% at 10% 0%,rgba(255,255,255,.36),rgba(255,255,255,0) 55%),linear-gradient(140deg,var(--h1),var(--h2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -16px 30px -14px rgba(0,0,0,.22),0 18px 38px -10px var(--hg)}
+.hero.V{--h1:rgba(66,170,92,.86);--h2:rgba(26,98,58,.84);--hg:rgba(26,110,60,.55)}
+.hero.D{--h1:rgba(232,100,50,.88);--h2:rgba(166,54,20,.84);--hg:rgba(190,70,30,.55)}
+.hero.N{--h1:rgba(70,76,224,.88);--h2:rgba(24,28,120,.88);--hg:rgba(40,46,170,.55)}
+.hero.O{--h1:rgba(122,130,184,.88);--h2:rgba(62,68,122,.88);--hg:rgba(66,74,130,.5)}
+.hero .big{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(75% 58% at 32% 14%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),rgba(255,255,255,.20);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 0 0 1.5px rgba(255,255,255,.28),inset 0 -8px 14px rgba(0,0,0,.14),0 10px 20px -6px rgba(0,0,0,.35)}
+.hero .big svg{width:52px;height:52px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.22))}
+.hero .big b{font-size:38px;font-weight:700;text-shadow:0 2px 2px rgba(0,0,0,.2)}
+.hero small{display:block;opacity:.85;font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.hero .title{font-size:27px;font-weight:800;line-height:1.1;margin:3px 0 4px;letter-spacing:-.3px;text-wrap:balance}
+.hero .sub{font-size:14px;opacity:.94;font-weight:600}
+.hero .next{margin-top:8px;font-size:13px;opacity:.9;line-height:1.35;font-weight:600}
 
-/* ---------- карточки ---------- */
-.card{background:var(--card);border-radius:22px;padding:14px;margin-top:14px;box-shadow:var(--shadow)}
+/* ---------- недельные карточки ---------- */
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
-.week .d{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0;border-radius:14px;width:100%}
-.week .wd{font-size:12px;color:var(--muted);font-weight:600}
-.week .n{font-size:15px;font-weight:600}
-.week .d.today{background:var(--bg)}
+.week .d{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0;border-radius:18px;width:100%;position:relative}
+.week .wd{font-size:12px;color:var(--muted);font-weight:700}
+.week .n{font-size:15px;font-weight:700}
 .week .d.past{opacity:.5}
 .week .d.today .n{color:var(--accent);font-weight:800}
-.who{font-size:17px;font-weight:800;min-width:30px;height:30px;padding:0 4px;border-radius:15px;display:grid;place-items:center}
-.who.me{background:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){.who.me{color:#0E0E12}}
-.hint{font-size:12px;color:var(--muted);margin:10px 2px 0;font-weight:600}
-.hrs-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 2px 4px}
-.hrs-big{font-size:38px;font-weight:800;letter-spacing:-.8px;line-height:1}
-.hrs-big small{font-size:17px;font-weight:700;color:var(--muted);margin-left:5px;letter-spacing:0}
-.hrs-sub{font-size:13px;color:var(--muted);font-weight:600;line-height:1.4;text-align:right}
-.rules{display:grid;gap:8px;margin:14px 0 10px}
-.rule{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:10px 14px 10px 10px}
-.rule .r{margin-left:auto;font-size:20px;font-weight:800;white-space:nowrap}
-.rule b{font-size:15px;display:block}
-.rule span{font-size:12px;color:var(--muted);font-weight:600;display:block;line-height:1.35}
-.hrs{width:100%;border-collapse:separate;border-spacing:0 4px;text-align:center}
-.hrs th{font-size:11px;color:var(--muted);font-weight:700;padding:2px 0;text-transform:uppercase;letter-spacing:.4px}
-.hrs td{padding:9px 0;font-size:16px;font-weight:600}
-.hrs td:first-child{font-weight:800;font-size:18px;border-radius:12px 0 0 12px}
-.hrs td:last-child{font-weight:800;border-radius:0 12px 12px 0}
-.hrs tr.me td{background:var(--bg);color:var(--accent)}
-.card h2{font-size:13px;margin:0 2px 8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.who{font-size:17px;font-weight:800;min-width:30px;height:30px;padding:0 4px;border-radius:15px;display:grid;place-items:center;background:var(--glass-in);box-shadow:var(--hi)}
+.who.me{background:linear-gradient(160deg,var(--t1),var(--t2));color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 4px 10px -2px var(--glow)}
 
-.tabs{display:flex;background:var(--card);border-radius:14px;padding:3px;margin-top:18px;box-shadow:var(--shadow)}
-.tabs button{flex:1;height:38px;border-radius:11px;font-weight:700;font-size:15px;color:var(--muted)}
-.tabs button.on{background:var(--bg);color:var(--text)}
+/* ---------- Месяц / Все смены — тонкая стеклянная вкладка ---------- */
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;border-radius:999px;padding:3px;margin-top:16px}
+.tabs .thumb{top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);background:var(--thumbsoft);
+  box-shadow:var(--hi),0 3px 10px -2px rgba(30,32,80,.22);transform:translateX(calc(var(--i)*100%))}
+.tabs button{position:relative;z-index:1;height:30px;font-weight:700;font-size:14px;color:var(--muted);transition:color .25s}
+.tabs button.on{color:var(--text)}
 
 /* ---------- календарь ---------- */
 .mhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
-.mhead .t{font-size:21px;font-weight:800;letter-spacing:-.3px}
+.mhead .t{font-size:22px;font-weight:800;letter-spacing:-.4px}
 .mhead .t span{color:var(--muted);font-weight:600}
 .nav{display:flex;gap:6px;align-items:center}
-.nav button{width:38px;height:38px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:18px;font-weight:700}
-.nav .today-btn{width:auto;padding:0 12px;font-size:14px;font-weight:700;color:var(--accent)}
+.nav button{width:40px;height:40px;border-radius:20px;background:var(--glass-in);box-shadow:var(--hi);display:grid;place-items:center;font-size:20px;font-weight:700}
+.nav .today-btn{width:auto;padding:0 14px;font-size:14px;font-weight:800;color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
-.grid .wh{text-align:center;font-size:13px;color:var(--muted);font-weight:600;padding:6px 0}
-.cell{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 6px;border-radius:14px}
-.cell .num{font-size:15px;font-weight:600;width:26px;height:22px;display:grid;place-items:center;border-radius:11px}
+.grid .wh{text-align:center;font-size:13px;color:var(--muted);font-weight:700;padding:6px 0}
+.cell{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 6px;border-radius:16px}
+.cell>*{position:relative;z-index:1}
+.cell .num{font-size:15px;font-weight:700;width:26px;height:22px;display:grid;place-items:center;border-radius:11px}
 .cell.we{background:var(--we)}
-.cell.out{opacity:.38}
-.cell.today .num{background:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){.cell.today .num{color:#0E0E12}}
+.cell.out{opacity:.36}
 .cell:active{transform:scale(.94)}
 
-/* календарь: мягкие цветные пятна под стеклом + «жидкое стекло» для сегодняшнего дня */
-#main{background-image:
-  radial-gradient(130px 100px at 6% 4%,rgba(150,140,255,.22),transparent 70%),
-  radial-gradient(150px 110px at 98% 45%,rgba(255,170,120,.20),transparent 70%),
-  radial-gradient(160px 120px at 18% 100%,rgba(110,215,170,.20),transparent 70%)}
-.cell>*{position:relative;z-index:1}
-.cell.today{position:relative;z-index:2;transform:scale(1.12);border-radius:20px;overflow:hidden;
-  background:linear-gradient(165deg,rgba(120,130,255,.46),rgba(255,255,255,.62) 52%,rgba(255,255,255,.34));
-  -webkit-backdrop-filter:blur(16px) saturate(200%);backdrop-filter:blur(16px) saturate(200%);
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),inset 0 -14px 20px rgba(70,80,235,.22),
-    0 0 0 2px var(--accent),0 12px 24px 1px rgba(60,70,230,.50),0 4px 10px rgba(30,34,117,.30)}
+/* сегодня — линза из жидкого стекла */
+.cell.today,.week .d.today{background:linear-gradient(165deg,rgba(255,255,255,.96),rgba(255,255,255,.44) 55%,rgba(255,255,255,.62));
+  box-shadow:inset 0 0 0 1.5px #fff,inset 0 -14px 20px -6px var(--soft),0 0 0 2px var(--accent),0 12px 24px -2px var(--glow),0 3px 8px rgba(20,20,60,.18)}
+.cell.today{transform:scale(1.12);z-index:2;border-radius:20px;overflow:hidden}
 .cell.today::before{content:"";position:absolute;left:7%;right:7%;top:3px;height:34%;border-radius:15px 15px 24px 24px;
-  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none;z-index:0}
-/* бегущий блик по стеклу */
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none;z-index:0}
 .cell.today::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);
-  background-size:300% 100%;background-position:90% 0;animation:glint 4.2s ease-in-out infinite}
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.8) 50%,transparent 65%);
+  background-size:300% 100%;background-position:90% 0;animation:glint 4.4s ease-in-out infinite}
 @keyframes glint{0%,55%{background-position:90% 0}100%{background-position:10% 0}}
-@media (prefers-reduced-motion:reduce){.cell.today::after{animation:none;opacity:0}}
-.cell.today .num{width:32px;height:25px;font-size:17px;font-weight:800;border-radius:13px;box-shadow:0 0 0 3px rgba(255,255,255,.8),0 5px 12px rgba(30,34,117,.45)}
-.cell.today .ic{box-shadow:0 4px 12px rgba(0,0,0,.32)}
+.cell.today .num{width:32px;height:25px;font-size:17px;font-weight:800;border-radius:13px;color:#fff;
+  background:linear-gradient(160deg,var(--t1),var(--t2));box-shadow:0 0 0 3px rgba(255,255,255,.85),0 5px 12px -1px var(--glow)}
 @media (prefers-color-scheme:dark){
-  #main{background-image:
-    radial-gradient(130px 100px at 6% 4%,rgba(120,110,255,.26),transparent 70%),
-    radial-gradient(150px 110px at 98% 45%,rgba(255,130,80,.20),transparent 70%),
-    radial-gradient(160px 120px at 18% 100%,rgba(70,190,140,.20),transparent 70%)}
-  .cell.today{background:linear-gradient(165deg,rgba(154,160,255,.50),rgba(255,255,255,.14) 55%,rgba(255,255,255,.06));
-    box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),inset 0 -14px 20px rgba(154,160,255,.22),
-      0 0 0 2px var(--accent),0 12px 26px 1px rgba(154,160,255,.40),0 4px 12px rgba(0,0,0,.6)}
-  .cell.today::before{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0))}
-  .cell.today::after{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);background-size:300% 100%;background-position:90% 0}
-  .cell.today .num{box-shadow:0 0 0 3px rgba(255,255,255,.25),0 5px 12px rgba(0,0,0,.55)}
+  .cell.today,.week .d.today{background:linear-gradient(165deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 55%,rgba(255,255,255,.16));
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),inset 0 -14px 20px -6px var(--soft),0 0 0 2px var(--accent),0 12px 26px -2px var(--glow),0 4px 12px rgba(0,0,0,.6)}
+  .cell.today::before{background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0))}
+  .cell.today::after{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.34) 50%,transparent 65%);background-size:300% 100%;background-position:90% 0}
+  .cell.today .num{box-shadow:0 0 0 3px rgba(255,255,255,.28),0 5px 12px rgba(0,0,0,.5)}
 }
+@media (prefers-reduced-motion:reduce){.cell.today::after{animation:none;opacity:0}.seg .thumb,.tabs .thumb{transition:none}}
 
-.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);font-weight:600}
-.legend span{display:flex;align-items:center;gap:6px}
-
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);font-weight:700}
+.legend>span{display:flex;align-items:center;gap:6px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.stat{background:var(--bg);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stat{background:var(--glass-in);box-shadow:var(--hi);border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .stat .v{font-size:22px;font-weight:800;line-height:1}
-.stat .l{font-size:11px;color:var(--muted);font-weight:600}
+.stat .l{font-size:11px;color:var(--muted);font-weight:700}
 
 /* ---------- все смены ---------- */
 .all{width:100%;border-collapse:separate;border-spacing:0}
-.all th{position:sticky;top:0;background:var(--card);z-index:2;font-size:16px;font-weight:800;padding:8px 0}
+.all th{position:sticky;top:0;background:var(--sticky);z-index:2;font-size:16px;font-weight:800;padding:8px 0}
 .all th.me{color:var(--accent)}
 .all td{padding:4px 0;text-align:center;border-top:1px solid var(--line)}
-.all td.dt{text-align:left;padding-left:4px;font-size:14px;font-weight:600;white-space:nowrap;width:64px}
+.all td.dt{text-align:left;padding-left:4px;font-size:14px;font-weight:700;white-space:nowrap;width:64px}
 .all td.dt i{font-style:normal;color:var(--muted);font-weight:600;font-size:12px;margin-left:4px}
 .all td .ic{margin:0 auto}
 .all td.me{background:var(--we)}
-.all tr.we td.dt{color:var(--day)}
-.all tr.today td{border-top:2px solid var(--accent)}
+.all tr.we td.dt{color:var(--accent)}
+.all tr.today td{border-top:2px solid var(--accent);background:var(--soft)}
 .all tr.today td.dt{color:var(--accent);font-weight:800}
 .all tr:active td:not(.me){background:var(--we)}
 
+/* ---------- часы ---------- */
+.hrs-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 2px 4px}
+.hrs-big{font-size:40px;font-weight:800;letter-spacing:-.9px;line-height:1}
+.hrs-big small{font-size:17px;font-weight:700;color:var(--muted);margin-left:5px;letter-spacing:0}
+.hrs-sub{font-size:13px;color:var(--muted);font-weight:600;line-height:1.4;text-align:right}
+.rules{display:grid;gap:8px;margin:14px 0 10px}
+.rule{display:flex;gap:12px;align-items:center;background:var(--glass-in);box-shadow:var(--hi);border-radius:20px;padding:10px 14px 10px 10px}
+.rule .r{margin-left:auto;font-size:20px;font-weight:800;white-space:nowrap}
+.rule b{font-size:15px;display:block}
+.rule span{font-size:12px;color:var(--muted);font-weight:600;display:block;line-height:1.35}
+.rule.adj{align-items:flex-start}
+.rule.adj .r{align-self:center;font-size:18px}
+.hrs{width:100%;border-collapse:separate;border-spacing:0 4px;text-align:center}
+.hrs th{font-size:11px;color:var(--muted);font-weight:700;padding:2px 0;text-transform:uppercase;letter-spacing:.4px}
+.hrs td{padding:9px 0;font-size:16px;font-weight:600}
+.hrs td:first-child{font-weight:800;font-size:18px;border-radius:14px 0 0 14px}
+.hrs td:last-child{font-weight:800;border-radius:0 14px 14px 0}
+.hrs td sup{font-size:11px;color:var(--accent);margin-left:1px}
+.hrs tr.me td{background:var(--glass-in);color:var(--accent)}
+.notes{margin:8px 2px 0;display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:600;line-height:1.4}
+.notes b{color:var(--text);font-weight:800}
+
 /* ---------- детали дня ---------- */
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#ov{position:fixed;inset:0;background:rgba(14,16,40,.30);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
 #ov.on{opacity:1;pointer-events:auto}
-#sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;
-  padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;z-index:11;
-  max-height:88vh;overflow:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;border-radius:34px 34px 0 0;color:var(--text);
+  background:var(--sheet);-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 -10px 40px rgba(0,0,0,.18);
+  padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.25,1);z-index:11;max-height:88vh;overflow:auto}
 #sheet.on{transform:none}
 .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
-.sh-title{font-size:21px;font-weight:800;letter-spacing:-.3px}
+.sh-title{font-size:22px;font-weight:800;letter-spacing:-.4px}
 .sh-sub{font-size:14px;color:var(--muted);margin-top:2px;font-weight:600}
-.sh-main{display:flex;align-items:center;gap:14px;margin:16px 0 6px;padding:14px;border-radius:18px;background:var(--bg)}
+.sh-main{display:flex;align-items:center;gap:14px;margin:16px 0 6px;padding:14px;border-radius:22px;background:var(--glass-in);box-shadow:var(--hi)}
 .sh-main .t{font-size:20px;font-weight:800}
-.sh-main .s{font-size:14px;color:var(--muted);font-weight:600;margin-top:2px}
+.sh-main .s{font-size:14px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.35}
 .sh-sec{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin:16px 2px 4px}
-.sh-row{display:flex;align-items:center;gap:12px;padding:9px 6px;border-radius:14px}
-.sh-row.me{background:var(--bg)}
+.sh-row{display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:16px}
+.sh-row.me{background:var(--glass-in);box-shadow:var(--hi)}
 .sh-row .bl{width:26px;font-size:18px;font-weight:800;text-align:center}
-.sh-row .tx{font-size:16px;font-weight:600}
-.sh-row .tag{margin-left:auto;font-size:12px;color:var(--accent);font-weight:700}
+.sh-row .tx{font-size:16px;font-weight:700}
+.sh-row .tag{margin-left:auto;font-size:12px;color:var(--accent);font-weight:800}
 .sh-who{font-size:14px;color:var(--muted);line-height:1.6;margin:8px 4px 0;font-weight:600}
-.sh-close{margin-top:14px;width:100%;height:46px;border-radius:14px;background:var(--bg);font-weight:700;font-size:16px}
+.sh-close{margin-top:14px;width:100%;height:48px;border-radius:24px;background:var(--glass-in);box-shadow:var(--hi);font-weight:800;font-size:16px}
 </style>
 </head>
 <body>
+<div id="bg"></div>
 
-<div class="seg" id="seg" style="margin:4px 0 14px"></div>
+<div class="seg glass" id="seg"></div>
 
 <div id="hero"></div>
 
-<div class="tabs" id="tabs">
+<div class="tabs glass" id="tabs">
+  <i class="thumb"></i>
   <button data-v="month" class="on">Месяц</button>
   <button data-v="all">Все смены</button>
 </div>
-<div class="card" id="main"></div>
+<div class="card glass" id="main"></div>
 
-<div class="card" id="week"></div>
-<div class="card" id="dayshifts"></div>
-<div class="card" id="hours"></div>
+<div class="card glass" id="week"></div>
+<div class="card glass" id="dayshifts"></div>
+<div class="card glass" id="hours"></div>
 
 <div id="ov"></div>
 <div id="sheet"></div>
@@ -226,6 +265,22 @@ const parts = n => { const d = new Date(n*DAYMS); return {y:d.getUTCFullYear(), 
 const wday = n => (((n + 3) % 7) + 7) % 7;   // 0 = понедельник
 /*ENDCORE*/
 
+/*HOURS*/
+// Часы за месяц. Смена даёт 11,5 ч (12 ч минус 0,5 ч обед). Ночь, начавшаяся в последний день месяца, делится:
+// 20:00–24:00 = 4 ч остаются в этом месяце, 00:00–08:00 = 7,5 ч (за вычетом обеда) уходят в следующий —
+// на его первый день, который у этой смены всегда «Отсыпной».
+const SHIFT_HOURS = 11.5, HEAD_HOURS = 4, TAIL_HOURS = SHIFT_HOURS - HEAD_HOURS;   // 11,5 = 4 + 7,5
+function monthHours(b, y, m){
+  const first = dn(y, m, 1), dim = new Date(Date.UTC(y, m+1, 0)).getUTCDate();
+  let D = 0, N = 0;
+  for (let d = 0; d < dim; d++){ const t = shift(b, first + d).t; if (t === 'D') D++; else if (t === 'N') N++; }
+  const out = shift(b, first + dim - 1).t === 'N';   // ночь начинается в последний день месяца → 7,5 ч уходят дальше
+  const inn = shift(b, first - 1).t === 'N';         // ночь началась в последний день прошлого месяца → 7,5 ч приходят сюда
+  return {D, N, k: D + N, out, inn, dim, first,
+          total: (D + N) * SHIFT_HOURS - (out ? TAIL_HOURS : 0) + (inn ? TAIL_HOURS : 0)};
+}
+/*ENDHOURS*/
+
 const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MONTHS_G = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const WD = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
@@ -241,9 +296,10 @@ const SVG = {
 };
 const $ = id => document.getElementById(id);
 const icon = (t, s) => `<span class="ic ${t}" style="--s:${s}px">${SVG[t]}</span>`;
-const full = sh => sh.t === 'V' || sh.t === 'O' ? (sh.t === 'V' ? `Выходной ${sh.n}` : 'Отсыпной') : `${NAME[sh.t]} ${sh.n}`;
+const full = sh => `${NAME[sh.t]} ${sh.n}`;   // День 1, Ночь 2, Отсыпной 1, Выходной 2
 
-function todayN(){ const x = new Date(); return dn(x.getFullYear(), x.getMonth(), x.getDate()); }
+const now = () => new Date(window.__NOW || Date.now());
+function todayN(){ const x = now(); return dn(x.getFullYear(), x.getMonth(), x.getDate()); }
 const fmtDate = n => { const p = parts(n); return `${p.d} ${MONTHS_G[p.m]}`; };
 
 let st = { b: 3, y: 0, m: 0, view: 'month' };
@@ -252,7 +308,10 @@ try { const v = parseInt(localStorage.getItem('brigade')); if (v >= 0 && v < 4) 
 
 /* ---------- шапка: выбор смены ---------- */
 function renderSeg(){
-  $('seg').innerHTML = BR.map((l,i) => `<button data-b="${i}" class="${i===st.b?'on':''}">${l}</button>`).join('');
+  const s = $('seg');
+  if (!s.firstChild) s.innerHTML = '<i class="thumb"></i>' + BR.map((l,i) => `<button data-b="${i}">${l}</button>`).join('');
+  s.style.setProperty('--i', st.b);
+  [...s.querySelectorAll('button')].forEach((b,i) => b.classList.toggle('on', i === st.b));
 }
 $('seg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -262,8 +321,14 @@ $('seg').addEventListener('click', e => {
 });
 
 /* ---------- сегодня ---------- */
+/* Календарный «Отсыпной» с 00:00 до 08:00 — это ещё ночная смена: полноценный отсыпной начинается только в 08:00.
+   Поэтому только на титульной карточке в эти часы пишем, что ночь продолжается. Остальные экраны не меняются. */
+let live = '';
+const nightTail = (b, t, x) => shift(b, t).t === 'O' && x.getHours() < 8;
+const liveKey = () => { const t = todayN(); return t + '|' + (nightTail(st.b, t, now()) ? 1 : 0); };
 function renderHero(){
-  const t = todayN(), sh = shift(st.b, t), w = wday(t), p = parts(t);
+  const t = todayN(), sh = shift(st.b, t), w = wday(t), p = parts(t), tail = nightTail(st.b, t, now());
+  live = liveKey();
   let next = '';
   if (sh.t === 'V'){
     let k = t; while (shift(st.b, k+1).t === 'V') k++;
@@ -274,16 +339,28 @@ function renderHero(){
     const diff = k - t;
     next = `Ближайший выходной — ${diff === 1 ? 'завтра' : 'через ' + diff + ' ' + (diff<5?'дня':'дней')} (${WD[wday(k)].toLowerCase()}, ${fmtDate(k)})`;
   }
+  let type = sh.t, title = NAME_L[sh.t], sub = `${full(sh)} · ${WD_L[w]}, ${p.d} ${MONTHS_G[p.m]}`;
+  if (tail){
+    const pn = shift(st.b, t-1), pp = parts(t-1);
+    type = 'N'; title = 'Ночная смена продолжается';
+    sub = `${full(pn)} (с ${pp.d} ${MONTHS_G[pp.m]}) · до 08:00`;
+    next = `${full(sh)} начнётся в 08:00 · ${WD_L[w]}, ${p.d} ${MONTHS_G[p.m]}<br>` + next;
+  }
   $('hero').innerHTML = `
-    <div class="hero ${sh.t}">
-      <div class="big">${SVG[sh.t]}</div>
+    <div class="hero glass ${type}">
+      <div class="big">${SVG[type]}</div>
       <div>
         <small>Сегодня · смена ${BR[st.b]}</small>
-        <div class="title">${NAME_L[sh.t]}</div>
-        <div class="sub">${full(sh)} · ${WD_L[w]}, ${p.d} ${MONTHS_G[p.m]}</div>
+        <div class="title">${title}</div>
+        <div class="sub">${sub}</div>
         <div class="next">${next}</div>
       </div>
     </div>`;
+}
+// раз в полминуты: в 08:00 карточка сама переходит на «Отсыпной», в полночь — на новую дату
+function tick(){
+  const k = liveKey(); if (k === live) return;
+  if (k.split('|')[0] !== live.split('|')[0]) renderAll(); else renderHero();
 }
 
 function renderWeek(){
@@ -309,20 +386,18 @@ function renderDayShifts(){
 ['week','dayshifts'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) openSheet(+b.dataset.d); }));
 
 /* ---------- месяц ---------- */
+const navHtml = `<div class="nav"><button class="today-btn" id="goToday">Сегодня</button><button id="prev" aria-label="Назад">‹</button><button id="next" aria-label="Вперёд">›</button></div>`;
+function bindNav(){
+  $('prev').onclick = () => moveMonth(-1);
+  $('next').onclick = () => moveMonth(1);
+  $('goToday').onclick = () => { const p = parts(todayN()); st.y = p.y; st.m = p.m; renderMain(); };
+}
 function renderMonth(){
   const first = dn(st.y, st.m, 1), wf = wday(first);
   const dim = new Date(Date.UTC(st.y, st.m+1, 0)).getUTCDate();
   const total = Math.ceil((wf + dim)/7) * 7, start = first - wf, tn = todayN();
   const cnt = {D:0,N:0,V:0,O:0};
-  let h = `
-    <div class="mhead">
-      <div class="t">${MONTHS[st.m]} <span>${st.y}</span></div>
-      <div class="nav">
-        <button class="today-btn" id="goToday">Сегодня</button>
-        <button id="prev" aria-label="Назад">‹</button>
-        <button id="next" aria-label="Вперёд">›</button>
-      </div>
-    </div>
+  let h = `<div class="mhead"><div class="t">${MONTHS[st.m]} <span>${st.y}</span></div>${navHtml}</div>
     <div class="grid" id="grid">${WD.map(x => `<div class="wh">${x}</div>`).join('')}`;
   for (let i = 0; i < total; i++){
     const n = start + i, p = parts(n), sh = shift(st.b, n), inM = p.m === st.m;
@@ -330,19 +405,14 @@ function renderMonth(){
     h += `<button class="cell ${inM?'':'out'} ${i%7>=5?'we':''} ${n===tn?'today':''}" data-d="${n}"><span class="num">${p.d}</span>${icon(sh.t,38)}</button>`;
   }
   h += `</div>
-    <div class="legend">
-      <span>${icon('V',24)}Выходной</span><span>${icon('D',24)}День</span><span>${icon('N',24)}Ночь</span><span>${icon('O',24)}Отсыпной</span>
-    </div>
+    <div class="legend"><span>${icon('V',24)}Выходной</span><span>${icon('D',24)}День</span><span>${icon('N',24)}Ночь</span><span>${icon('O',24)}Отсыпной</span></div>
     <div class="stats">
       <div class="stat">${icon('D',26)}<div class="v">${cnt.D}</div><div class="l">дней</div></div>
       <div class="stat">${icon('N',26)}<div class="v">${cnt.N}</div><div class="l">ночей</div></div>
       <div class="stat">${icon('O',26)}<div class="v">${cnt.O}</div><div class="l">отсыпных</div></div>
       <div class="stat">${icon('V',26)}<div class="v">${cnt.V}</div><div class="l">выходных</div></div>
     </div>`;
-  $('main').innerHTML = h;
-  $('prev').onclick = () => moveMonth(-1);
-  $('next').onclick = () => moveMonth(1);
-  $('goToday').onclick = () => { const p = parts(todayN()); st.y = p.y; st.m = p.m; renderMain(); };
+  $('main').innerHTML = h; bindNav();
 }
 function moveMonth(d){
   st.m += d;
@@ -353,51 +423,51 @@ function moveMonth(d){
 /* ---------- все смены ---------- */
 function renderAll4(){
   const dim = new Date(Date.UTC(st.y, st.m+1, 0)).getUTCDate(), first = dn(st.y, st.m, 1), tn = todayN();
-  let h = `
-    <div class="mhead">
-      <div class="t">${MONTHS[st.m]} <span>${st.y}</span></div>
-      <div class="nav">
-        <button class="today-btn" id="goToday">Сегодня</button>
-        <button id="prev" aria-label="Назад">‹</button>
-        <button id="next" aria-label="Вперёд">›</button>
-      </div>
-    </div>
+  let h = `<div class="mhead"><div class="t">${MONTHS[st.m]} <span>${st.y}</span></div>${navHtml}</div>
     <table class="all"><thead><tr><th></th>${BR.map((l,i) => `<th class="${i===st.b?'me':''}">${l}</th>`).join('')}</tr></thead><tbody>`;
   for (let d = 0; d < dim; d++){
     const n = first + d, w = wday(n);
     h += `<tr class="${w>=5?'we':''} ${n===tn?'today':''}" data-d="${n}" ${n===tn?'id="trow"':''}><td class="dt">${d+1}<i>${WD[w]}</i></td>` +
       BR.map((l,i) => `<td class="${i===st.b?'me':''}">${icon(shift(i,n).t,30)}</td>`).join('') + '</tr>';
   }
-  h += '</tbody></table>';
-  $('main').innerHTML = h;
-  $('prev').onclick = () => moveMonth(-1);
-  $('next').onclick = () => moveMonth(1);
-  $('goToday').onclick = () => { const p = parts(todayN()); st.y = p.y; st.m = p.m; renderMain(); };
+  $('main').innerHTML = h + '</tbody></table>'; bindNav();
 }
 
 /* ---------- часы за месяц ---------- */
-const SHIFT_HOURS = 11.5;   // 12 ч на месте (08:00–20:00 или 20:00–08:00) минус 0,5 ч обед
 const fh = v => String(Math.round(v*10)/10).replace('.', ',');
 const pl = (n, f) => f[n%10===1 && n%100!==11 ? 0 : (n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20)) ? 1 : 2];
 function renderHours(){
-  const first = dn(st.y, st.m, 1), dim = new Date(Date.UTC(st.y, st.m+1, 0)).getUTCDate();
-  const c = BR.map(() => ({D:0, N:0}));
-  for (let d = 0; d < dim; d++) BR.forEach((l,i) => { const t = shift(i, first+d).t; if (t === 'D' || t === 'N') c[i][t]++; });
-  const me = c[st.b], total = (me.D + me.N) * SHIFT_HOURS, k = me.D + me.N;
+  const H = BR.map((l,i) => monthHours(i, st.y, st.m)), me = H[st.b];
+  const nextM = MONTHS[(st.m + 1) % 12].toLowerCase();
+  const lastD = `${me.dim} ${MONTHS_G[st.m]}`;
+  const pp = parts(me.first - 1), prevD = `${pp.d} ${MONTHS_G[pp.m]}`;
+  const adj = (me.inn ? TAIL_HOURS : 0) - (me.out ? TAIL_HOURS : 0);
+  let rules = `
+      <div class="rule">${icon('D',36)}<div><b>Дневная · 08:00–20:00</b><span>12 ч − 0,5 ч обед</span></div><div class="r">${fh(SHIFT_HOURS)} ч</div></div>
+      <div class="rule">${icon('N',36)}<div><b>Ночная · 20:00–08:00</b><span>12 ч − 0,5 ч обед</span></div><div class="r">${fh(SHIFT_HOURS)} ч</div></div>`;
+  if (me.out) rules += `
+      <div class="rule adj">${icon('N',36)}<div><b>Ночь ${lastD} делится</b><span>${fh(HEAD_HOURS)} ч (20:00–24:00) остаются в этом месяце, ${fh(TAIL_HOURS)} ч (00:00–08:00) уходят в ${nextM}</span></div><div class="r">−${fh(TAIL_HOURS)} ч</div></div>`;
+  if (me.inn) rules += `
+      <div class="rule adj">${icon('O',36)}<div><b>Хвост ночи с ${prevD}</b><span>${fh(TAIL_HOURS)} ч (00:00–08:00) приходят сюда — на ${full(shift(st.b, me.first))}, 1 ${MONTHS_G[st.m]}</span></div><div class="r">+${fh(TAIL_HOURS)} ч</div></div>`;
+  const notes = H.map((x,i) => {
+    const l = BR[i], parts_ = [];
+    if (x.out) parts_.push(`ночь ${x.dim} ${MONTHS_G[st.m]} делится: ${fh(HEAD_HOURS)} ч здесь, ${fh(TAIL_HOURS)} ч в ${nextM}`);
+    if (x.inn) parts_.push(`+${fh(TAIL_HOURS)} ч — хвост ночи с ${prevD}`);
+    return parts_.length ? `<div><b>${l}:</b> ${parts_.join('; ')}</div>` : '';
+  }).join('');
   $('hours').innerHTML = `
     <h2>Часы · ${MONTHS[st.m]} ${st.y}</h2>
     <div class="hrs-top">
-      <div class="hrs-big">${fh(total)}<small>ч</small></div>
-      <div class="hrs-sub">смена ${BR[st.b]}: ${k} ${pl(k,['смена','смены','смен'])} × ${fh(SHIFT_HOURS)} ч<br>${me.D} дн. + ${me.N} ноч.</div>
+      <div class="hrs-big">${fh(me.total)}<small>ч</small></div>
+      <div class="hrs-sub">смена ${BR[st.b]}: ${me.k} ${pl(me.k,['смена','смены','смен'])} × ${fh(SHIFT_HOURS)} ч<br>${me.D} дн. + ${me.N} ноч.${adj ? `<br>${adj > 0 ? '+' : '−'}${fh(Math.abs(adj))} ч на стыке месяцев` : ''}</div>
     </div>
-    <div class="rules">
-      <div class="rule">${icon('D',36)}<div><b>Дневная · 08:00–20:00</b><span>12 ч − 0,5 ч обед</span></div><div class="r">${fh(SHIFT_HOURS)} ч</div></div>
-      <div class="rule">${icon('N',36)}<div><b>Ночная · 20:00–08:00</b><span>12 ч − 0,5 ч обед</span></div><div class="r">${fh(SHIFT_HOURS)} ч</div></div>
+    <div class="rules">${rules}
     </div>
     <table class="hrs"><thead><tr><th>Смена</th><th>Дневных</th><th>Ночных</th><th>Часов</th></tr></thead><tbody>
-      ${BR.map((l,i) => `<tr class="${i===st.b?'me':''}"><td>${l}</td><td>${c[i].D}</td><td>${c[i].N}</td><td>${fh((c[i].D+c[i].N)*SHIFT_HOURS)}</td></tr>`).join('')}
+      ${H.map((x,i) => `<tr class="${i===st.b?'me':''}"><td>${BR[i]}</td><td>${x.D}</td><td>${x.N}</td><td>${fh(x.total)}${x.out || x.inn ? '<sup>*</sup>' : ''}</td></tr>`).join('')}
     </tbody></table>
-    <div class="hint">Часы = количество смен × 11,5. Ночная смена считается в том месяце, где она началась. Месяц — тот, что открыт в календаре.</div>`;
+    ${notes ? `<div class="notes">${notes}</div>` : ''}
+    <div class="hint">* Ночь, которая начинается в последний день месяца, делится: 4 ч (20:00–24:00) идут в этот месяц, 7,5 ч (00:00–08:00 без обеда) — в следующий, на его первый отсыпной. Месяц — тот, что открыт в календаре.</div>`;
 }
 
 function renderMain(){ st.view === 'month' ? renderMonth() : renderAll4(); renderHours(); }
@@ -405,11 +475,13 @@ function renderMain(){ st.view === 'month' ? renderMonth() : renderAll4(); rende
 $('main').addEventListener('click', e => {
   const c = e.target.closest('[data-d]'); if (c) openSheet(+c.dataset.d);
 });
+function syncTabs(){
+  const t = $('tabs'); t.style.setProperty('--i', st.view === 'month' ? 0 : 1);
+  [...t.querySelectorAll('button')].forEach(x => x.classList.toggle('on', x.dataset.v === st.view));
+}
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  st.view = b.dataset.v;
-  [...$('tabs').children].forEach(x => x.classList.toggle('on', x === b));
-  renderMain();
+  st.view = b.dataset.v; syncTabs(); renderMain();
   if (st.view === 'all'){ const r = $('trow'); if (r) r.scrollIntoView({block:'center'}); }
 });
 
@@ -423,7 +495,17 @@ $('main').addEventListener('touchend', e => {
 
 /* ---------- детали дня ---------- */
 function openSheet(n){
-  const p = parts(n), sh = shift(st.b, n);
+  const p = parts(n), sh = shift(st.b, n), tm = {D:'08:00–20:00', N:'20:00–08:00'};
+  const dim = new Date(Date.UTC(p.y, p.m+1, 0)).getUTCDate();
+  const nextM = MONTHS[(p.m + 1) % 12].toLowerCase();
+  let note = {
+    D: `08:00 – 20:00 · ${fh(SHIFT_HOURS)} ч в зачёт`,
+    N: `20:00 – 08:00 следующего дня · ${fh(SHIFT_HOURS)} ч в зачёт`,
+    O: 'До 08:00 ещё идёт ночная смена, дальше свободен',
+    V: 'Свободный день'
+  }[sh.t];
+  if (sh.t === 'N' && p.d === dim) note = `20:00 – 08:00 · на стыке месяцев: ${fh(HEAD_HOURS)} ч — в этот месяц, ${fh(TAIL_HOURS)} ч — в ${nextM}`;
+  if (sh.t === 'O' && p.d === 1 && shift(st.b, n-1).t === 'N') note = `До 08:00 идёт ночная смена с прошлого месяца: ${fh(TAIL_HOURS)} ч идут в зачёт этого месяца`;
   const rows = BR.map((l,i) => { const s = shift(i,n);
     return `<div class="sh-row ${i===st.b?'me':''}"><span class="bl">${l}</span>${icon(s.t,36)}<span class="tx">${full(s)}</span>${i===st.b?'<span class="tag">моя</span>':''}</div>`; }).join('');
   const who = t => BR.filter((l,i) => shift(i,n).t === t).map(l => 'смена ' + l).join(', ') || '—';
@@ -431,7 +513,7 @@ function openSheet(n){
     <div class="grab"></div>
     <div class="sh-title">${WD_LC[wday(n)]}, ${p.d} ${MONTHS_G[p.m]}</div>
     <div class="sh-sub">${p.y}${n===todayN()?' · сегодня':''}</div>
-    <div class="sh-main">${icon(sh.t,56)}<div><div class="t">${NAME_L[sh.t]}</div><div class="s">смена ${BR[st.b]} · ${full(sh)}</div></div></div>
+    <div class="sh-main">${icon(sh.t,56)}<div><div class="t">${NAME_L[sh.t]}</div><div class="s">смена ${BR[st.b]} · ${full(sh)}<br>${note}</div></div></div>
     <div class="sh-sec">Все смены в этот день</div>
     ${rows}
     <div class="sh-who">☀ Днём работает: ${who('D')}<br>☾ Ночью работает: ${who('N')}</div>
@@ -445,8 +527,9 @@ $('ov').addEventListener('click', closeSheet);
 window.__onBack = () => { if ($('sheet').classList.contains('on')){ closeSheet(); return true; } return false; };
 
 function renderAll(){ renderSeg(); renderHero(); renderWeek(); renderDayShifts(); renderMain(); }
-renderAll();
+syncTabs(); renderAll();
 // после полуночи подтянуть новую дату
+setInterval(tick, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden){ renderHero(); renderWeek(); renderDayShifts(); } });
 try {
   const meta = document.querySelector('meta[name=theme-color]');
@@ -456,7 +539,7 @@ try {
 <script>
 // офлайн-режим: сохраняем приложение в память телефона
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} });
+  window.addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} });
 }
 </script>
 </body>
