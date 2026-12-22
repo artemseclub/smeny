@@ -111,9 +111,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* дневная смена уже закончилась (после 20:00): цвета приглушены, на значке галочка */
 .hero.glass.D.done{--h1:rgba(150,120,108,.80);--h2:rgba(88,68,64,.86);--hg:rgba(92,66,56,.30)}
 /* смена ещё не началась (день до 08:00, ночь до 20:00): цвета лишь чуть приглушены */
-.hero.glass.N.pre{--h1:rgba(78,84,214,.87);--h2:rgba(32,36,118,.88);--hg:rgba(42,48,160,.45)}
-.hero.glass.D.pre{--h1:rgba(222,108,62,.87);--h2:rgba(156,62,32,.86);--hg:rgba(180,78,42,.47)}
-.hero.pre .big{filter:saturate(.82) brightness(.96)}
+.hero.glass.N.pre{--h1:rgba(112,116,176,.80);--h2:rgba(58,62,112,.84);--hg:rgba(56,62,120,.26)}
+.hero.glass.D.pre{--h1:rgba(206,136,108,.80);--h2:rgba(140,84,62,.84);--hg:rgba(150,86,60,.28)}
+.hero.pre .big{filter:saturate(.55) brightness(.93);opacity:.92}
+.hero.pre .title{opacity:.92}
 .hero.done .big{filter:saturate(.3) brightness(.93);opacity:.9}
 .hero.done .title{opacity:.88}
 .hero.done .big::after{content:"";position:absolute;right:-3px;bottom:-3px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.93) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%237a5a4d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/72% no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.3)}
