@@ -136,24 +136,25 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* граница мягкая (маска), а не жёсткий срез: --c — «сейчас» с поправкой, чтобы при 0% слой был скрыт, а при 100% закрывал всё */
 .hero{--c:calc(var(--p,0)*1% + var(--p,0)*.24px - 12px)}
 .hero .fill{inset:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--c) - 12px),transparent calc(var(--c) + 12px));mask-image:linear-gradient(90deg,#000 calc(var(--c) - 12px),transparent calc(var(--c) + 12px))}
-.hero.pre .fill{background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0) 70%),radial-gradient(120% 90% at 10% 0%,rgba(255,255,255,.36),rgba(255,255,255,0) 55%),linear-gradient(140deg,var(--b1),var(--b2))}
+/* градиент шкалы: у начала глубокий тон, к границе («сейчас») светлеет и уходит в соседний оттенок; стопы привязаны к --c, поэтому фронт всегда самый светлый */
+.hero.N{--g1:rgba(134,82,248,.74);--g2:rgba(76,96,255,.62);--g3:rgba(100,196,255,.70);--rv:6,8,44}
+.hero.D{--g1:rgba(255,92,70,.76);--g2:rgba(255,148,62,.64);--g3:rgba(255,212,104,.70);--rv:72,16,6}
+.hero.pre .fill{background:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,0) 70%),linear-gradient(90deg,var(--g1) 0,var(--g2) calc(var(--c)*.55),var(--g3) var(--c)),radial-gradient(120% 90% at 10% 0%,rgba(255,255,255,.30),rgba(255,255,255,0) 55%),linear-gradient(140deg,var(--b1),var(--b2))}
 .hero.pre.N{--b1:rgba(70,76,224,.90);--b2:rgba(24,28,120,.90)}
 .hero.pre.D{--b1:rgba(232,100,50,.90);--b2:rgba(166,54,20,.86)}
-/* смена идёт: пройденная часть светлее и ярче, оставшаяся затемнена; граница = «сейчас» */
-.hero.N{--f1:rgba(118,126,255,.62);--f2:rgba(72,84,240,.34)}
-.hero.D{--f1:rgba(255,156,96,.62);--f2:rgba(255,104,52,.32)}
-.hero.on .fill{background:linear-gradient(90deg,rgba(255,255,255,.20),rgba(255,255,255,0) 75%),linear-gradient(140deg,var(--f1),var(--f2))}
+/* смена идёт: пройденная часть светлее и ярче (с градиентом), оставшаяся затемнена; граница = «сейчас» */
+.hero.on .fill{background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0) 72%),linear-gradient(90deg,var(--g1) 0,var(--g2) calc(var(--c)*.55),var(--g3) var(--c))}
 .hero .rest{inset:0;position:absolute;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--c) - 12px),#000 calc(var(--c) + 12px));mask-image:linear-gradient(90deg,transparent calc(var(--c) - 12px),#000 calc(var(--c) + 12px))}
-.hero.on .rest{background:rgba(6,8,44,.34)}
-.hero.pre .rest{background:rgba(16,18,56,.16)}
+.hero.on .rest{background:linear-gradient(90deg,rgba(var(--rv),.20),rgba(var(--rv),.50))}
+.hero.pre .rest{background:linear-gradient(90deg,rgba(var(--rv),.08),rgba(var(--rv),.28))}
 .hero .edge{top:0;bottom:0;left:calc(var(--c) - 14px);width:28px;
   background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.30) 50%,rgba(255,255,255,0))}
 .hero.on .edge{opacity:.85}
 /* проценты «прошло / осталось» — тонкая строка внизу карточки, без рамок */
-.hero.mt{padding-bottom:40px}
+.hero.mt{padding-bottom:54px}
 .hero .meter{position:absolute;left:18px;right:18px;bottom:11px;z-index:1;display:flex;justify-content:space-between;align-items:baseline;
-  padding-top:7px;border-top:1px solid rgba(255,255,255,.18);font-size:11.5px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
-.hero .meter b{font-size:13px;font-weight:800;color:rgba(255,255,255,.95);margin-right:3px}
+  padding-top:7px;border-top:1px solid rgba(255,255,255,.18);font-size:13px;line-height:1.1;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.74);font-variant-numeric:tabular-nums}
+.hero .meter b{font-size:22px;font-weight:800;letter-spacing:-.3px;color:rgba(255,255,255,.97);margin-right:4px}
 .hero .sub{font-size:14px;opacity:.94;font-weight:600}
 .hero .next{margin-top:8px;font-size:13px;opacity:.9;line-height:1.35;font-weight:600}
 /* узкие экраны (320–350 px: iPhone mini, «Увеличенный» режим) */
@@ -162,7 +163,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   .hero{padding:16px 14px;gap:12px}
   .hero .big{width:64px;height:64px}.hero .big svg{width:40px;height:40px}.hero .big b{font-size:30px}
   .hero .sub{font-size:13px}.hero .next{font-size:12.5px}
-  .hero .meter{left:14px;right:14px}.hero.mt{padding-bottom:38px}
+  .hero .meter{left:14px;right:14px}.hero .meter b{font-size:19px}.hero.mt{padding-bottom:50px}
   .hero .cont{padding:5px 12px 6px}.hero .cont b{font-size:15px}.hero .cont .rem{font-size:12.5px}
   .card{padding:12px}
 }
