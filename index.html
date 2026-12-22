@@ -122,7 +122,38 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .hero small{display:block;opacity:.85;font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
 .hero>div:last-child{min-width:0;flex:1;overflow-wrap:anywhere}
 .hero .title{font-size:clamp(22px,7.4vw,27px);font-weight:800;line-height:1.1;margin:3px 0 4px;letter-spacing:-.3px;text-wrap:balance}
-.hero .cont{display:block;font-size:16px;font-weight:800;line-height:1.25;margin-bottom:3px}
+.hero>div:last-child{position:relative;z-index:1}
+.hero .big{z-index:1}
+/* акцентная «капсула» статуса — жидкое стекло, как линза в переключателях */
+.hero .cont{display:flex;flex-direction:column;gap:1px;width:fit-content;max-width:100%;margin:3px 0 7px;padding:6px 14px 7px;border-radius:18px;
+  background:linear-gradient(165deg,rgba(255,255,255,.44),rgba(255,255,255,.12) 58%,rgba(255,255,255,.24));
+  -webkit-backdrop-filter:blur(8px) saturate(135%);backdrop-filter:blur(8px) saturate(135%);
+  box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.55),inset 0 8px 10px -6px rgba(255,255,255,.7),inset 0 -8px 12px -8px rgba(255,255,255,.25),0 8px 16px -8px rgba(0,0,30,.4)}
+.hero .cont b{font-size:16px;font-weight:800;line-height:1.2}
+.hero .cont .rem{font-size:13px;font-weight:600;opacity:.92;font-variant-numeric:tabular-nums}
+/* шкала на всей карточке: слева — «прошло», справа — «ещё впереди»; граница = сейчас */
+.hero .fill,.hero .edge{position:absolute;pointer-events:none;z-index:0}
+/* граница мягкая (маска), а не жёсткий срез: --c — «сейчас» с поправкой, чтобы при 0% слой был скрыт, а при 100% закрывал всё */
+.hero{--c:calc(var(--p,0)*1% + var(--p,0)*.24px - 12px)}
+.hero .fill{inset:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--c) - 12px),transparent calc(var(--c) + 12px));mask-image:linear-gradient(90deg,#000 calc(var(--c) - 12px),transparent calc(var(--c) + 12px))}
+.hero.pre .fill{background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0) 70%),radial-gradient(120% 90% at 10% 0%,rgba(255,255,255,.36),rgba(255,255,255,0) 55%),linear-gradient(140deg,var(--b1),var(--b2))}
+.hero.pre.N{--b1:rgba(70,76,224,.90);--b2:rgba(24,28,120,.90)}
+.hero.pre.D{--b1:rgba(232,100,50,.90);--b2:rgba(166,54,20,.86)}
+/* смена идёт: пройденная часть светлее и ярче, оставшаяся затемнена; граница = «сейчас» */
+.hero.N{--f1:rgba(118,126,255,.62);--f2:rgba(72,84,240,.34)}
+.hero.D{--f1:rgba(255,156,96,.62);--f2:rgba(255,104,52,.32)}
+.hero.on .fill{background:linear-gradient(90deg,rgba(255,255,255,.20),rgba(255,255,255,0) 75%),linear-gradient(140deg,var(--f1),var(--f2))}
+.hero .rest{inset:0;position:absolute;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--c) - 12px),#000 calc(var(--c) + 12px));mask-image:linear-gradient(90deg,transparent calc(var(--c) - 12px),#000 calc(var(--c) + 12px))}
+.hero.on .rest{background:rgba(6,8,44,.34)}
+.hero.pre .rest{background:rgba(16,18,56,.16)}
+.hero .edge{top:0;bottom:0;left:calc(var(--c) - 14px);width:28px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.30) 50%,rgba(255,255,255,0))}
+.hero.on .edge{opacity:.85}
+/* проценты «прошло / осталось» — тонкая строка внизу карточки, без рамок */
+.hero.mt{padding-bottom:40px}
+.hero .meter{position:absolute;left:18px;right:18px;bottom:11px;z-index:1;display:flex;justify-content:space-between;align-items:baseline;
+  padding-top:7px;border-top:1px solid rgba(255,255,255,.18);font-size:11.5px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+.hero .meter b{font-size:13px;font-weight:800;color:rgba(255,255,255,.95);margin-right:3px}
 .hero .sub{font-size:14px;opacity:.94;font-weight:600}
 .hero .next{margin-top:8px;font-size:13px;opacity:.9;line-height:1.35;font-weight:600}
 /* узкие экраны (320–350 px: iPhone mini, «Увеличенный» режим) */
@@ -131,6 +162,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   .hero{padding:16px 14px;gap:12px}
   .hero .big{width:64px;height:64px}.hero .big svg{width:40px;height:40px}.hero .big b{font-size:30px}
   .hero .sub{font-size:13px}.hero .next{font-size:12.5px}
+  .hero .meter{left:14px;right:14px}.hero.mt{padding-bottom:38px}
+  .hero .cont{padding:5px 12px 6px}.hero .cont b{font-size:15px}.hero .cont .rem{font-size:12.5px}
   .card{padding:12px}
 }
 
@@ -382,9 +415,32 @@ const relDay = (k, t) => k === t + 1 ? 'завтра' : k === t + 2 ? 'посл�
 function nextWork(b, t){   // ближайшая рабочая смена после календарного дня t
   for (let k = t + 1; k < t + 10; k++){ const s = shift(b, k); if (s.t === 'D' || s.t === 'N') return {k, s, h: s.t === 'D' ? '08:00' : '20:00'}; }
 }
+const HR = 3600e3;
+const atH = (t, h) => { const p = parts(t); return new Date(p.y, p.m, p.d, h, 0, 0, 0).getTime(); };
+const unit = v => Math.min(1, Math.max(0, v));
+/* Шкала на карточке (окно — 12 часов, как длина смены):
+   • wait — ожидание начала: карточка «заряжается» до яркого цвета за 12 ч до старта;
+   • work — смена идёт: тонкий блик пробегает слева направо, граница = «сейчас». */
+function progOf(t, sh, phase, ms){
+  if (phase === 'pre'){ const s0 = atH(t, sh.t === 'N' ? 20 : 8); return {mode: 'wait', p: unit((ms - (s0 - 12*HR)) / (12*HR)), left: s0 - ms}; }
+  if (phase === 'tail'){ const s0 = atH(t-1, 20); return {mode: 'work', p: unit((ms - s0) / (12*HR)), left: s0 + 12*HR - ms}; }
+  if (!phase && (sh.t === 'D' || sh.t === 'N')){ const s0 = atH(t, sh.t === 'N' ? 20 : 8); return {mode: 'work', p: unit((ms - s0) / (12*HR)), left: s0 + 12*HR - ms}; }
+  return null;
+}
+const fmtLeft = ms => { let m = Math.max(1, Math.ceil(ms / 60000)); const h = Math.floor(m / 60); m %= 60; return h && m ? `${h} ч ${m} мин` : h ? `${h} ч` : `${m} мин`; };
+const remText = pr => (pr.mode === 'wait' ? 'через ' : 'осталось ') + fmtLeft(pr.left);
+const pill = (a, r) => `<div class="cont"><b>${a}</b>${r ? `<span class="rem">${r}</span>` : ''}</div>`;
+function setProg(el, pr){
+  const p = Math.round(pr.p * 1000) / 10;
+  el.style.setProperty('--p', p);
+  const md = el.querySelector('.m-done'); if (md){ const d = Math.floor(pr.p * 100 + 1e-9); md.textContent = d + '%'; el.querySelector('.m-left').textContent = (100 - d) + '%'; }
+  const r = el.querySelector('.rem'); if (r) r.textContent = remText(pr);
+  const e = el.querySelector('.edge'); if (e) e.style.opacity = p > 1 && p < 99 ? '' : '0';
+}
 function renderHero(){
-  const t = todayN(), sh = shift(st.b, t), w = wday(t), p = parts(t), phase = phaseOf(st.b, t, now());
+  const t = todayN(), sh = shift(st.b, t), w = wday(t), p = parts(t), x = now(), phase = phaseOf(st.b, t, x);
   live = liveKey();
+  const pr = progOf(t, sh, phase, +x);
   let next = '';
   if (sh.t === 'V'){
     let k = t; while (shift(st.b, k+1).t === 'V') k++;
@@ -398,33 +454,46 @@ function renderHero(){
   let type = sh.t, title = NAME_L[sh.t], sub = `${full(sh)} · ${WD_L[w]}, ${p.d} ${MONTHS_G[p.m]}`, cont = '', cls = '';
   if (phase === 'tail'){
     const pn = shift(st.b, t-1), pp = parts(t-1);
-    type = 'N'; title = 'Ночная смена';
-    cont = '<b class="cont">Продолжается до 08:00</b>';
+    type = 'N'; title = 'Ночная смена'; cls = ' on';
+    cont = pill('Продолжается до 08:00', remText(pr));
     sub = `${full(pn)} (с ${pp.d} ${MONTHS_G[pp.m]})`;
     next = `${full(sh)} начнётся в 08:00 · ${WD_L[w]}, ${p.d} ${MONTHS_G[p.m]}<br>` + next;
   } else if (phase === 'pre'){
     cls = ' pre';
-    cont = `<b class="cont">Начнётся в ${sh.t === 'N' ? '20:00' : '08:00'}</b>`;
+    cont = pill(`Начнётся в ${sh.t === 'N' ? '20:00' : '08:00'}`, remText(pr));
   } else if (phase === 'done'){
     const nw = nextWork(st.b, t);
     cls = ' done';
-    cont = '<b class="cont">Закончилась в 20:00</b>';
+    cont = pill('Закончилась в 20:00', '');
     next = `Дальше: ${NAME[nw.s.t].toLowerCase()} ${nw.s.n} — ${relDay(nw.k, t)}, ${nw.h}<br>` + next;
+  } else if (pr){
+    cls = ' on';
+    cont = pill(`Идёт до ${sh.t === 'N' ? '08:00' : '20:00'}`, remText(pr));
   }
   $('hero').innerHTML = `
-    <div class="hero glass ${type}${cls}">
+    <div class="hero glass ${type}${cls}${pr && pr.mode === 'work' ? ' mt' : ''}"${pr ? ' data-prog="1"' : ''}>
+      ${pr ? '<i class="fill"></i><i class="rest"></i><i class="edge"></i>' : ''}
+      ${pr && pr.mode === 'work' ? '<aside class="meter"><span><b class="m-done"></b>прошло</span><span><b class="m-left"></b>осталось</span></aside>' : ''}
       <div class="big">${SVG[type]}</div>
       <div>
         <small>Сегодня · смена ${BR[st.b]}</small>
         <div class="title">${title}</div>
-        <div class="sub">${cont}${sub}</div>
+        ${cont}
+        <div class="sub">${sub}</div>
         <div class="next">${next}</div>
       </div>
     </div>`;
+  if (pr) setProg($('hero').firstElementChild, pr);
+}
+// пересчёт шкалы и оставшегося времени без перерисовки карточки
+function updateProg(){
+  const el = document.querySelector('#hero .hero[data-prog]'); if (!el) return;
+  const t = todayN(), x = now(), pr = progOf(t, shift(st.b, t), phaseOf(st.b, t, x), +x);
+  if (pr) setProg(el, pr);
 }
 // раз в полминуты: в 08:00 «ночь продолжается» → «Отсыпной», в 20:00 «День» → «закончилась», в полночь — новая дата
 function tick(){
-  const k = liveKey(); if (k === live) return;
+  const k = liveKey(); if (k === live){ updateProg(); return; }
   if (k.split('|')[0] !== live.split('|')[0]) renderAll(); else renderHero();
 }
 
