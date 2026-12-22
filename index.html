@@ -110,6 +110,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .hero .big svg{width:52px;height:52px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.22))}
 /* дневная смена уже закончилась (после 20:00): цвета приглушены, на значке галочка */
 .hero.glass.D.done{--h1:rgba(150,120,108,.80);--h2:rgba(88,68,64,.86);--hg:rgba(92,66,56,.30)}
+/* смена ещё не началась (день до 08:00, ночь до 20:00): цвета лишь чуть приглушены */
+.hero.glass.N.pre{--h1:rgba(78,84,214,.87);--h2:rgba(32,36,118,.88);--hg:rgba(42,48,160,.45)}
+.hero.glass.D.pre{--h1:rgba(222,108,62,.87);--h2:rgba(156,62,32,.86);--hg:rgba(180,78,42,.47)}
+.hero.pre .big{filter:saturate(.82) brightness(.96)}
 .hero.done .big{filter:saturate(.3) brightness(.93);opacity:.9}
 .hero.done .title{opacity:.88}
 .hero.done .big::after{content:"";position:absolute;right:-3px;bottom:-3px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.93) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%237a5a4d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/72% no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.3)}
@@ -367,10 +371,11 @@ segEl.addEventListener('click', e => { const b = e.target.closest('button'); if 
 /* ---------- сегодня ---------- */
 /* Календарный день — это ещё не смена. На титульной карточке учитываем время суток:
    • «Отсыпной» с 00:00 до 08:00 — ещё идёт ночная смена (полноценный отсыпной начинается только в 08:00);
-   • «День» после 20:00 — дневная смена уже закончилась.
+   • «День» после 20:00 — дневная смена уже закончилась;
+   • «День» до 08:00 и «Ночь» до 20:00 — смена ещё не началась.
    Остальные экраны (календарь, неделя, таблицы) показывают календарные дни и не меняются. */
 let live = '';
-const phaseOf = (b, t, x) => { const k = shift(b, t).t, h = x.getHours(); return k === 'O' && h < 8 ? 'tail' : k === 'D' && h >= 20 ? 'done' : ''; };
+const phaseOf = (b, t, x) => { const k = shift(b, t).t, h = x.getHours(); return k === 'O' && h < 8 ? 'tail' : k === 'D' && h >= 20 ? 'done' : k === 'D' && h < 8 ? 'pre' : k === 'N' && h < 20 ? 'pre' : ''; };
 const liveKey = () => { const t = todayN(); return t + '|' + phaseOf(st.b, t, now()); };
 const relDay = (k, t) => k === t + 1 ? 'завтра' : k === t + 2 ? 'послезавтра' : `${WD[wday(k)].toLowerCase()}, ${fmtDate(k)}`;
 function nextWork(b, t){   // ближайшая рабочая смена после календарного дня t
@@ -396,6 +401,9 @@ function renderHero(){
     cont = '<b class="cont">Продолжается до 08:00</b>';
     sub = `${full(pn)} (с ${pp.d} ${MONTHS_G[pp.m]})`;
     next = `${full(sh)} начнётся в 08:00 · ${WD_L[w]}, ${p.d} ${MONTHS_G[p.m]}<br>` + next;
+  } else if (phase === 'pre'){
+    cls = ' pre';
+    cont = `<b class="cont">Начнётся в ${sh.t === 'N' ? '20:00' : '08:00'}</b>`;
   } else if (phase === 'done'){
     const nw = nextWork(st.b, t);
     cls = ' done';
